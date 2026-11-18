@@ -11,7 +11,7 @@ Use `git branch` to list the available branches.
 * main
   newfeature
 ```
-use `git switch <branch name>` to switch to a branch. 
+use `git switch -c <branch name>` to switch to a branch. 
 
 When you switch to a `branch1` and make a change but didn't commit it in `branch1` and switched to `branch2`, that change will show up in `branch2` as well. To prevent issues with merge conflict, commit the change in `branch1` first, before switching to `branch2` and the change should only be reflected in `branch1`. See the flow below. 
 
@@ -108,3 +108,21 @@ Ans:
 5d68f43 (origin/feature-update, feature-update) Add port configuration
 610dd4e Add initial config
 ```
+
+
+##### Important git commands for branching.
+
+
+
+| Action | Command | Notes |
+| :--- | :--- | :--- |
+| List local branches | `git branch` | Marks the active branch with an asterisk (`*`). |
+| List all branches | `git branch -a` | Shows both local and remote-tracking branches. |
+| List with last commit | `git branch -v` | Displays the commit hash and message for each branch. |
+| Create a branch | `git branch <name>` | Creates a new branch without switching to it. |
+| Create and switch | `git switch -c <name>` | Creates a new branch and moves into it immediately. (`git checkout -b <name>` also works.) |
+| Switch branches | `git switch <name>` | Moves to an existing branch. (`git checkout <name>` is the older equivalent.) |
+| Switch to previous | `git switch -` | Toggles back to the branch you were just on. |
+| Rename a branch | `git branch -m <old> <new>` | Renames a branch. Omit `<old>` to rename your current branch. |
+| Delete safely | `git branch -d <name>` | Deletes a local branch only if its changes are already merged. |
+| Force delete | `git branch -D <name>` | Deletes a local branch even if it contains unmerged commits. |
