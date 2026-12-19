@@ -86,8 +86,33 @@ seed:{{lookup('password', '/dev/null length=12 chars=ascii_letters')}}
 
 </details>
 
-1. Delegation + run_once (15 min)
+4. ##### Delegation + run_once (15 min)
 Playbook mock2-delegate.yml. Loop over groups['web'], delegate_to: tower, run_once: true, throttle: 1. Write each web host as inventory_hostname:ansible_host to /tmp/mock2-report.txt on tower. Pass bar: exactly frontend-1:vm1 and frontend-2:vm2.
+
+<details>
+
+<summary>Click to open solution</summary>
+
+Content for `mock2-delegate.yml`:
+
+```yaml
+---
+- name: Delegate and run_once
+  hosts: web
+  tasks:
+  - name: Write to a file
+    ansible.builtin.lineinfile:
+        create: yes
+        line: "{{ item }}:{{ hostvars[item]['ansible_host']}}"
+        path: /tmp/mock2-report.txt
+    run_once: true
+    delegate_to: tower
+    throttle: 1
+    loop: "{{ groups['web']}}"
+
+```
+
+</details>
 
 1. Error handling (15 min)
 Playbook mock2-block.yml on localhost. Block tries dnf install mock2-not-real. Rescue writes /tmp/mock2-rescue.txt containing exactly rescued. Always writes /tmp/mock2-always.txt containing exactly always ran.
