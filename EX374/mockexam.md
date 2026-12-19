@@ -42,8 +42,49 @@ git checkout -- host_vars/frontend-1/app.yml
 
 </details>
 
-1. Filters, lookups, template (20 min)
+3. ##### Filters, lookups, template (20 min)
+
 Playbook mock2-filters.yml, hosts web, gather_facts: false. Data: cache {6379, true, prod}, queue {5672, true, prod}, search {9200, false, prod}, metrics {9090, true, dev}. Template templates/mock2-apps.j2 → /tmp/mock2-apps.conf: one line per enabled prod service name:port, then count:N, then seed: + 12-char ascii-letters password lookup. Pass bar: exactly cache:6379, queue:5672, count:2, seed: + 12 ascii letters.
+
+<details>
+
+<summary>Click to open solution</summary>
+
+Content of playbook `mock2-filters.yml`
+
+```yaml
+---
+- name: Task 3
+  hosts: web
+  gather_facts: false
+  vars:
+    mock2_services:
+      cache:   {port: 6379, enabled: true,  env: prod}
+      queue:   {port: 5672, enabled: true,  env: prod}
+      search: {port: 9200, enabled: false, env: prod}
+      metrics:    {port: 9090, enabled: true,  env: dev}
+  tasks:
+  - name: Create a config file
+    template:
+      src: templates/mock2-apps.j2
+      dest: /tmp/mock2-apps.conf
+
+```
+
+Content of template file: `templates/mock2-apps.j2`
+
+```jinja2
+
+{% set enabled_prod_service = mock2_services | dict2items | selectattr('value.enabled','equalto', true) | selectattr('value.env','equalto','prod') | list %}
+{% for item in enabled_prod_service %}
+{{ item.key }}:{{ item.value.port }}
+{% endfor %}
+count:{{ enabled_prod_service | length }}
+seed:{{lookup('password', '/dev/null length=12 chars=ascii_letters')}}
+
+```
+
+</details>
 
 1. Delegation + run_once (15 min)
 Playbook mock2-delegate.yml. Loop over groups['web'], delegate_to: tower, run_once: true, throttle: 1. Write each web host as inventory_hostname:ansible_host to /tmp/mock2-report.txt on tower. Pass bar: exactly frontend-1:vm1 and frontend-2:vm2.
