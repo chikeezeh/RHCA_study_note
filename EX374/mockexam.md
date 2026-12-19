@@ -21,8 +21,26 @@ git branch -d mockx
 
 </details>
 
-1. Inventory precedence (15 min)
+
+2. ##### Inventory precedence (15 min)
 mockx_env = group-value in group_vars/web/config.yml, host-value in host_vars/frontend-1/app.yml. Debug: frontend-1 host-value, frontend-2 group-value. Then -e mockx_env=extra-value wins on both. Revert both files with git checkout.
+
+<details>
+
+<summary>Click to open solution</summary>
+
+Steps to solve:
+
+```shell
+echo "mockx_env: group-value" >> group_vars/web/config.yml
+echo "mockx_env: host-value" >> host_vars/frontend-1/app.yml
+ansible web -m debug -a "var=mockx_env"
+ansible web -m debug -a "var=mockx_env" -e mockx_env=extra-value
+git checkout -- group_vars/web/config.yml
+git checkout -- host_vars/frontend-1/app.yml
+```
+
+</details>
 
 1. Filters, lookups, template (20 min)
 Playbook mock2-filters.yml, hosts web, gather_facts: false. Data: cache {6379, true, prod}, queue {5672, true, prod}, search {9200, false, prod}, metrics {9090, true, dev}. Template templates/mock2-apps.j2 → /tmp/mock2-apps.conf: one line per enabled prod service name:port, then count:N, then seed: + 12-char ascii-letters password lookup. Pass bar: exactly cache:6379, queue:5672, count:2, seed: + 12 ascii letters.
