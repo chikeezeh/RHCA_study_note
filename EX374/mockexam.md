@@ -114,8 +114,41 @@ Content for `mock2-delegate.yml`:
 
 </details>
 
-1. Error handling (15 min)
+5. ##### Error handling (15 min)
 Playbook mock2-block.yml on localhost. Block tries dnf install mock2-not-real. Rescue writes /tmp/mock2-rescue.txt containing exactly rescued. Always writes /tmp/mock2-always.txt containing exactly always ran.
+
+<details>
+
+<summary>Click to open solution</summary>
+
+Content of playbook.
+
+```yaml
+---
+- name: Error handling
+  hosts: localhost
+  become: true
+  tasks:
+  - name: Install block
+    block:
+    - name: Installing a package
+      dnf:
+        name: mock2-not-real
+        state: latest
+    rescue:
+    - name: Run if main task fails
+      copy:
+        content: rescued
+        dest: /tmp/mock2-rescue.txt
+    always:
+    - name: Will always run
+      copy:
+        content: always ran
+        dest: /tmp/mock2-always.txt
+
+```
+
+</details>
 
 1. Collections in a controller job (20 min)
 Playbook mock2-collections.yml. community.general.ini_file by FQCN writes [drinks] beverage=mock2 juice to /tmp/mock2-bev.txt on web hosts. community.crypto.openssh_keypair by FQCN creates /tmp/mock2-id_rsa (rsa, 2048) on vm3. Run from NEW job template mock2-collections (inventory lab, project AAP drill project, credential ansible_user) — not CLI, and don't run it via CLI first. Commit + push before launching. Verify both artifacts.
